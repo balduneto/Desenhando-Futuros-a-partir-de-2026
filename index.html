@@ -1,0 +1,289 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Briefcase, 
+  Heart, 
+  Activity, 
+  Users, 
+  Brain, 
+  Compass,
+  Sparkles, 
+  Target, 
+  TrendingUp,
+  AlertCircle,
+  BookOpen,
+  CheckCircle2,
+  Info,
+  Coins,
+  ArrowRight,
+  Quote,
+  Lightbulb
+} from 'lucide-react';
+
+const App = () => {
+  // Estados das escolhas para os 7 pilares
+  const [work, setWork] = useState('none');
+  const [family, setFamily] = useState('none');
+  const [physical, setPhysical] = useState('none');
+  const [mental, setMental] = useState('none');
+  const [social, setSocial] = useState('none');
+  const [purpose, setPurpose] = useState('none');
+  const [finance, setFinance] = useState('none');
+
+  // Opções Didáticas e com Impacto Direto
+  const options = {
+    work: [
+      { id: 'career', label: 'Foco Total em Carreira', val: 95, note: "Você ganha prestígio e autoridade, mas o tempo livre diminui.", actions: ["Aceitar cargos de liderança", "Trabalhar em projetos extras"], msg: "Em 2026, seu nome será reconhecido no mercado!" },
+      { id: 'lifestyle', label: 'Foco em Qualidade de Vida', val: 65, note: "Você ganha tempo e flexibilidade, mas o crescimento financeiro é mais lento.", actions: ["Trabalhar em horários fixos", "Priorizar projetos que você ama"], msg: "2026 será o ano da sua liberdade e paz no trabalho." }
+    ],
+    finance: [
+      { id: 'wealth', label: 'Acumular Dinheiro', val: 95, note: "Foco em guardar e investir. Você terá segurança no futuro, mas gastará menos agora.", actions: ["Cortar gastos com lazer", "Estudar investimentos todo mês"], msg: "2026 será o ano de ver seu patrimônio crescer de verdade!" },
+      { id: 'experience', label: 'Investir em Experiências', val: 70, note: "Você gasta para viver momentos hoje. Ganha memórias, mas a reserva financeira cresce pouco.", actions: ["Viajar e conhecer novos lugares", "Comprar itens de conforto"], msg: "Você terá histórias incríveis para contar sobre seu 2026!" }
+    ],
+    family: [
+      { id: 'roots', label: 'Cuidar das Raízes', val: 95, note: "Foco em estar com pais, filhos e parentes. Ganha base emocional, perde tempo individual.", actions: ["Organizar almoços de família", "Apoiar parentes que precisam"], msg: "Sua família será seu porto seguro absoluto em 2026." },
+      { id: 'autonomy', label: 'Independência Pessoal', val: 70, note: "Foco em crescer sozinho e ganhar autonomia. Ganha espaço próprio, mas os laços esfriam um pouco.", actions: ["Viver novas experiências solo", "Redefinir limites com a família"], msg: "2026: Um ano para você descobrir quem você é sozinho." }
+    ],
+    physical: [
+      { id: 'performance', label: 'Corpo de Atleta', val: 95, note: "Foco em força e estética. Exige disciplina rígida e esforço máximo.", actions: ["Treinos intensos todos os dias", "Dieta rigorosa para resultados"], msg: "Você estará na sua melhor forma física em 2026!" },
+      { id: 'wellness', label: 'Bem-estar e Saúde', val: 75, note: "Foco em longevidade e equilíbrio. Sem pressa e sem dores exageradas.", actions: ["Caminhadas e exercícios leves", "Cuidar da alimentação sem neuras"], msg: "Sua energia e saúde estarão em perfeito equilíbrio em 2026." }
+    ],
+    mental: [
+      { id: 'challenge', label: 'Desafio Mental Constante', val: 95, note: "Foco em aprender coisas difíceis. Ganha inteligência, mas pode cansar a mente.", actions: ["Estudar temas complexos", "Aprender novos idiomas"], msg: "Sua mente estará afiada e rápida como nunca em 2026!" },
+      { id: 'peace', label: 'Paz e Tranquilidade', val: 75, note: "Foco em meditação e calma. Ganha controle emocional, mas pode perder o 'ritmo' de aprendizado.", actions: ["Praticar silêncio e meditação", "Evitar excesso de informação"], msg: "Você encontrará o silêncio e a paz que tanto busca em 2026." }
+    ],
+    social: [
+      { id: 'network', label: 'Grande Rede (Conexões)', val: 95, note: "Foco em conhecer muita gente. Abre muitas portas, mas as amizades são superficiais.", actions: ["Ir a eventos e festas", "Falar com novas pessoas toda semana"], msg: "Muitas portas se abrirão através das pessoas em 2026!" },
+      { id: 'deep', label: 'Amizades de Alma', val: 75, note: "Foco em poucos e bons amigos. Ganha lealdade, mas o círculo é fechado.", actions: ["Reuniões íntimas em casa", "Conversas longas com melhores amigos"], msg: "Em 2026, você saberá exatamente quem são seus verdadeiros irmãos." }
+    ],
+    purpose: [
+      { id: 'community', label: 'Servir aos Outros', val: 95, note: "Foco em voluntariado e impacto social. Você ajuda o mundo, mas sobra pouco tempo para si.", actions: ["Ajudar ONGs ou vizinhos", "Participar de causas sociais"], msg: "O mundo será um lugar melhor por causa de você em 2026!" },
+      { id: 'creation', label: 'Criação Autoral', val: 80, note: "Foco em seus talentos e arte. Você se expressa, mas o foco é no seu umbigo criativo.", actions: ["Escrever, pintar ou criar algo novo", "Focar em um projeto pessoal"], msg: "Sua voz e sua arte ganharão vida própria em 2026!" }
+    ]
+  };
+
+  const radarData = useMemo(() => {
+    const getVal = (pillar, key) => (options[pillar].find(o => o.id === key)?.val || 30);
+    return [
+      { label: 'Trabalho', val: getVal('work', work) },
+      { label: 'Família', val: getVal('family', family) },
+      { label: 'Corpo', val: getVal('physical', physical) },
+      { label: 'Mente', val: getVal('mental', mental) },
+      { label: 'Dinheiro', val: getVal('finance', finance) },
+      { label: 'Amigos', val: getVal('social', social) },
+      { label: 'Sonhos', val: getVal('purpose', purpose) }
+    ];
+  }, [work, family, physical, mental, social, purpose, finance]);
+
+  const lowestPillar = useMemo(() => {
+    const labels = ['Trabalho', 'Família', 'Corpo', 'Mente', 'Dinheiro', 'Amigos', 'Sonhos'];
+    const minVal = Math.min(...radarData.map(d => d.val));
+    const index = radarData.findIndex(d => d.val === minVal);
+    return labels[index];
+  }, [radarData]);
+
+  const RadarChart = ({ data }) => {
+    const size = 280; // Reduzido levemente para melhor ajuste mobile
+    const center = size / 2;
+    const radius = 80;
+    const numAxes = data.length;
+
+    const points = data.map((d, i) => {
+      const angle = (i * 2 * Math.PI) / numAxes - Math.PI / 2;
+      const r = (d.val / 100) * radius;
+      return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle) };
+    });
+
+    const pointsStr = points.map(p => `${p.x},${p.y}`).join(' ');
+
+    return (
+      <div className="flex justify-center items-center py-4 w-full overflow-visible">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="drop-shadow-lg max-w-full h-auto">
+          {[25, 50, 75, 100].map(v => {
+            const r = (v / 100) * radius;
+            const gridPts = Array.from({ length: numAxes }).map((_, i) => {
+              const angle = (i * 2 * Math.PI) / numAxes - Math.PI / 2;
+              return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+            }).join(' ');
+            return <polygon key={v} points={gridPts} fill="none" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3,3" />;
+          })}
+          <polygon points={pointsStr} fill="rgba(79, 70, 229, 0.4)" stroke="#4f46e5" strokeWidth="4" className="transition-all duration-700 ease-in-out" />
+          {data.map((d, i) => {
+            const angle = (i * 2 * Math.PI) / numAxes - Math.PI / 2;
+            const labelR = radius + 25;
+            const x = center + labelR * Math.cos(angle);
+            const y = center + labelR * Math.sin(angle);
+            return (
+              <text key={i} x={x} y={y} textAnchor="middle" fontSize="9" fontWeight="800" fill="#475569" className="uppercase tracking-widest">
+                {d.label}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  };
+
+  const isComplete = work !== 'none' && family !== 'none' && physical !== 'none' && mental !== 'none' && social !== 'none' && purpose !== 'none' && finance !== 'none';
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 px-4 py-8 md:p-8 font-sans">
+      <div className="max-w-6xl mx-auto">
+        
+        {/* Header Responsivo */}
+        <header className="mb-8 md:mb-12 text-center relative">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 md:w-48 md:h-48 bg-indigo-200/30 rounded-full blur-3xl -z-10"></div>
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-tight mb-4 px-2">
+            Desenhando Futuros <br className="hidden sm:block" />
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-500 to-rose-500">
+              a partir de 2026
+            </span>
+          </h1>
+          
+          <div className="max-w-3xl mx-auto bg-white/50 backdrop-blur-sm border border-indigo-100 p-4 sm:p-6 rounded-2xl md:rounded-[2.5rem] shadow-sm mb-6">
+            <p className="text-slate-700 text-sm sm:text-base md:text-lg leading-relaxed font-medium">
+              Bem-vindo ao simulador interativo de <strong>Foresight Estratégico</strong>. No design de futuros, o amanhã é algo que construímos intencionalmente. Visualize como suas decisões em 2026 moldarão seu equilíbrio em 2030, explorando o conceito de <strong>trade-offs</strong> (trocas estratégicas).
+            </p>
+          </div>
+
+          <p className="text-slate-500 text-base md:text-lg leading-relaxed font-bold px-4">
+            Como você quer equilibrar sua vida até 2030?
+          </p>
+        </header>
+
+        {/* Seletores Grid Adaptável */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-12">
+          {[
+            { id: 'work', label: 'Trabalho', icon: <Briefcase size={18}/>, state: work, setter: setWork, color: 'indigo' },
+            { id: 'finance', label: 'Dinheiro', icon: <Coins size={18}/>, state: finance, setter: setFinance, color: 'yellow' },
+            { id: 'family', label: 'Família', icon: <Heart size={18}/>, state: family, setter: setFamily, color: 'rose' },
+            { id: 'physical', label: 'Corpo', icon: <Activity size={18}/>, state: physical, setter: setPhysical, color: 'emerald' },
+            { id: 'mental', label: 'Mente', icon: <Brain size={18}/>, state: mental, setter: setMental, color: 'purple' },
+            { id: 'social', label: 'Amigos', icon: <Users size={18}/>, state: social, setter: setSocial, color: 'sky' },
+            { id: 'purpose', label: 'Sonhos', icon: <Compass size={18}/>, state: purpose, setter: setPurpose, color: 'amber' }
+          ].map(p => (
+            <div key={p.id} className="bg-white border border-slate-200 p-5 rounded-2xl md:rounded-[2rem] shadow-sm hover:shadow-md transition-all">
+              <div className={`flex items-center gap-3 mb-3 text-${p.color}-600 font-bold text-xs uppercase tracking-widest`}>
+                <div className={`p-2 bg-${p.color}-50 rounded-lg`}>{p.icon}</div>
+                {p.label}
+              </div>
+              <select 
+                className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none"
+                value={p.state}
+                onChange={(e) => p.setter(e.target.value)}
+              >
+                <option value="none">O que escolher?</option>
+                {options[p.id].map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+              {p.state !== 'none' && (
+                <p className="mt-3 text-[10px] text-slate-400 italic leading-snug">
+                  {options[p.id].find(o => o.id === p.state).note}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Dashboard de Visão Mobile-Friendly */}
+        <div className="bg-slate-900 rounded-3xl md:rounded-[4rem] p-6 md:p-16 text-white shadow-2xl relative overflow-hidden mb-12">
+          {!isComplete ? (
+            <div className="relative z-10 text-center py-12 md:py-20">
+              <Sparkles className="mx-auto w-10 h-10 text-indigo-400 animate-pulse mb-4" />
+              <h2 className="text-2xl font-bold">Aguardando seu Desenho...</h2>
+              <p className="text-slate-500 text-sm px-4">Faça as 7 escolhas acima para projetar seu 2030.</p>
+            </div>
+          ) : (
+            <div className="relative z-10 flex flex-col lg:flex-row gap-10 md:gap-16 items-center">
+              <div className="w-full lg:w-1/2 space-y-6 md:space-y-8">
+                <div>
+                  <div className="inline-flex items-center gap-2 text-indigo-400 font-bold text-[10px] uppercase tracking-widest mb-3">
+                    <Target size={14} /> Visão Estratégica
+                  </div>
+                  <h3 className="text-3xl md:text-5xl font-black mb-4 leading-tight">Equilíbrio em 2030</h3>
+                  <p className="text-slate-400 text-sm md:text-lg leading-relaxed">
+                    Este polígono azul mostra a distribuição da sua energia. Áreas próximas da borda são seus pontos fortes.
+                  </p>
+                </div>
+                
+                <div className="p-5 bg-white/5 border border-white/10 rounded-2xl">
+                   <h4 className="flex items-center gap-2 text-rose-300 font-bold text-xs mb-2 uppercase tracking-wide">
+                     <Lightbulb size={16} /> Reflexão de Design
+                   </h4>
+                   <p className="text-xs md:text-sm text-slate-300 italic leading-relaxed">
+                     Em 2030, a área de <strong>{lowestPillar}</strong> estará com menos cobertura. Lembre-se de reservar momentos simples para este pilar no seu dia a dia.
+                   </p>
+                </div>
+              </div>
+
+              <div className="w-full lg:w-1/2 bg-white/5 backdrop-blur-xl rounded-2xl md:rounded-[3rem] p-4 md:p-10 flex flex-col items-center border border-white/10">
+                <RadarChart data={radarData} />
+                <div className="mt-4 px-6 py-2 bg-indigo-600 rounded-full text-center font-black tracking-widest text-[9px] uppercase">
+                  Horizonte 2030 Gerado
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Roadmap Adaptativo */}
+        {isComplete && (
+          <div className="mb-12">
+            <h3 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-3 px-2">
+              <CheckCircle2 className="text-indigo-600 w-6 h-6 md:w-8 md:h-8" />
+              Plano de Ação
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {[
+                { label: 'Trabalho', color: 'indigo', opt: options.work.find(o => o.id === work) },
+                { label: 'Dinheiro', color: 'yellow', opt: options.finance.find(o => o.id === finance) },
+                { label: 'Família', color: 'rose', opt: options.family.find(o => o.id === family) },
+                { label: 'Corpo', color: 'emerald', opt: options.physical.find(o => o.id === physical) },
+                { label: 'Mente', color: 'purple', opt: options.mental.find(o => o.id === mental) },
+                { label: 'Amigos', color: 'sky', opt: options.social.find(o => o.id === social) },
+                { label: 'Sonhos', color: 'amber', opt: options.purpose.find(o => o.id === purpose) }
+              ].map((item, idx) => (
+                <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                  <p className="font-black text-[10px] uppercase mb-3 text-slate-400 tracking-widest border-b pb-1">{item.label}</p>
+                  <ul className="space-y-2">
+                    {item.opt.actions.map((act, i) => (
+                      <li key={i} className="text-xs font-bold text-slate-600 flex gap-2 leading-snug">
+                        <span className="text-indigo-500">•</span> {act}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Mensagem Final de 2026 */}
+        {isComplete && (
+          <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl md:rounded-[3rem] p-8 md:p-12 text-white shadow-2xl text-center relative overflow-hidden mb-16">
+            <Quote className="mx-auto mb-4 md:mb-6 opacity-30 w-8 h-8 md:w-12 md:h-12" />
+            <h2 className="text-2xl md:text-4xl font-black mb-4">Mantra para 2026</h2>
+            <p className="text-lg md:text-2xl font-medium italic max-w-4xl mx-auto leading-snug mb-8 px-2">
+              "Que o seu 2026 seja um ano de colheita e consciência. Ao escolher caminhos claros hoje, você começa a caminhar com leveza. O futuro é generoso com quem o desenha com intenção!"
+            </p>
+            <div className="inline-block px-6 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20 font-bold uppercase tracking-widest text-[10px]">
+               Design de Futuros • 2026-2030
+            </div>
+          </div>
+        )}
+
+        {/* Rodapé Final Adaptado */}
+        <footer className="text-center pt-8 border-t border-slate-200 pb-12">
+          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+            Strategic Foresight & Future Design
+          </p>
+          <p className="text-slate-700 text-xs sm:text-sm font-medium leading-relaxed">
+            elaborado por: <span className="text-indigo-600 font-black">Antonio Balduino Neto</span> <br/>
+            <span className="text-slate-400 text-[9px] sm:text-[10px] uppercase tracking-widest font-bold">Especialista em Foresight Estratégico e Design de Futuros</span>
+          </p>
+        </footer>
+
+      </div>
+    </div>
+  );
+};
+
+export default App;
